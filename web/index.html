@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天工裁图</title>
+<link rel="icon" href="/static/tiangong-crop.ico">
+<link rel="stylesheet" href="/static/editor.css">
+<script src="/static/editor.js" defer></script>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><img class="app-icon" src="/static/tiangong-crop.png" alt=""><h1>天工裁图</h1></div>
+  <div class="imports">
+    <details id="library"><summary>浏览文件夹</summary>
+      <div class="library-panel">
+        <label for="folder">图片所在文件夹</label>
+        <div class="folder-entry"><input id="folder" type="text" placeholder="粘贴文件夹路径" spellcheck="false"><button id="open">打开</button></div>
+        <div id="filehead">输入路径后可逐张选图</div><div id="files"></div>
+      </div>
+    </details>
+    <button id="pick" class="import-btn"><span aria-hidden="true">＋</span> 打开图片</button>
+    <input id="picker" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp,.gif" hidden>
+  </div>
+</header>
+<main>
+  <aside aria-label="裁剪设置">
+    <section class="control-section">
+      <div class="ratio-heading"><h2>裁剪比例</h2><label title="每次打开图片时，从预设中选择最接近原图宽高比的一项。当前图片仍可手动改选。"><input id="auto-ratio" type="checkbox" checked>新图自动匹配</label></div>
+      <div id="quick" class="ratios" role="group" aria-label="常用比例"></div>
+      <div class="field-row"><label for="ratio">全部比例</label><select id="ratio" disabled></select></div>
+      <div class="field-row" id="custom-row" hidden><label for="custom">自定义比例</label><input id="custom" type="text" value="16:9" placeholder="例如 2.35:1" spellcheck="false"></div>
+    </section>
+    <section class="output-section">
+      <h2>保存位置</h2>
+      <details id="root-edit" class="settings-panel"><summary>设置保存根目录</summary>
+        <label for="root-path">输出文件夹的完整路径</label>
+        <div class="folder-entry"><input id="root-path" spellcheck="false" placeholder="粘贴文件夹路径"><button id="apply-root">应用</button></div>
+        <p id="root-message" role="status"></p>
+      </details>
+      <div class="destination"><span class="folder-mark" aria-hidden="true"></span><div class="destination-text"><strong id="destName">读取中…</strong><span id="destRoot"></span></div><button id="reveal" title="在资源管理器中打开保存目录" aria-label="打开保存目录">打开</button></div>
+      <button id="save" class="save-btn" disabled>确认裁剪并保存 <kbd>Enter</kbd></button>
+      <p class="key-hint">也可双击裁剪框内部确认</p>
+      <details class="more"><summary>输出选项</summary>
+        <div class="field-row"><label for="format">格式</label><select id="format"><option value="png">PNG · 无损</option><option value="tif">TIFF · 无损</option><option value="bmp">BMP</option><option value="jpg">JPG · 有损</option></select></div>
+        <div class="field-row"><label for="outname">文件名</label><input id="outname" type="text" placeholder="原文件名_crop" spellcheck="false"></div>
+      </details>
+      <div id="result" role="status" aria-live="polite"></div>
+      <details id="batch-panel" class="settings-panel"><summary>批量处理文件夹</summary>
+        <label for="batch-folder">图片所在文件夹</label>
+        <input id="batch-folder" spellcheck="false" placeholder="粘贴输入文件夹路径">
+        <fieldset id="batch-choices"><legend>批量裁剪方式</legend>
+          <label><input type="radio" name="batch-mode" value="center">居中裁剪</label>
+          <label><input type="radio" name="batch-mode" value="max">最大比例裁剪</label>
+          <div class="field-row"><label for="batch-ratio">批量比例</label><select id="batch-ratio"></select></div>
+        </fieldset>
+        <p class="mode-help" id="mode-help"></p>
+        <div class="batch-actions"><button id="batch-plan">预览计划</button><button id="batch-run">开始批量裁剪</button></div>
+        <output id="batch-status" aria-live="polite"></output>
+      </details>
+    </section>
+  </aside>
+  <section class="workarea" aria-label="图片预览">
+    <div class="work-top"><div class="work-title"><span class="view-mark" aria-hidden="true"></span><h2 id="image-name">裁剪预览</h2></div>
+      <div class="view-tools"><button id="fit">适应窗口</button><button id="center">居中</button><button id="full" aria-pressed="false" title="开启后，每张新图都会使用当前比例的最大选区。再次点击可关闭。">最大选区</button></div>
+    </div>
+    <div id="viewport" tabindex="0" aria-label="裁剪画布，方向键微调，回车保存">
+      <canvas id="canvas"></canvas>
+      <div id="empty"><span class="frame-mark" aria-hidden="true"><i></i></span><h3>拖入图片开始裁剪</h3><p>或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴图片</p></div>
+    </div>
+    <div class="measurements"><div class="coordinates"><label>X <input id="fx" type="number" min="0" aria-label="选区 X 坐标" disabled></label><label>Y <input id="fy" type="number" min="0" aria-label="选区 Y 坐标" disabled></label><span class="divider"></span><label>宽 <input id="fw" type="number" min="1" aria-label="选区宽度" disabled></label><label>高 <input id="fh" type="number" min="1" aria-label="选区高度" disabled></label></div><span id="info" role="status">等待图片</span></div>
+  </section>
+</main>
+<div id="drop" aria-hidden="true"><div>松开以打开图片</div></div>
+</body>
+</html>
